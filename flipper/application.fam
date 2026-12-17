@@ -1,0 +1,13 @@
+App(
+    appid="dnu_monitor",
+    name="DNU Monitor",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="dnu_monitor_app",
+    requires=["gui", "bt", "notification"],
+    stack_size=3 * 1024,
+    fap_version="0.1",
+    fap_icon="dnu_10px.png",
+    fap_category="Bluetooth",
+    fap_author="shadow-ballz",
+    fap_description="Flipper companion (BLE) for the *DefinetlyNotUsageMonitor* AI quota-tracking app.",
+)

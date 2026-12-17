@@ -1,81 +1,47 @@
 # DefinetlyNotUsageMonitor
 
-A fast, lightweight native Windows 11 desktop monitor for tracking AI usage quotas — built with **WinUI 3 (.NET 9)** for everyday desktop users, with an optional **Flipper Zero** companion output and local network sharing.
+*(yes, the typo in the name is staying)*
 
----
+Little Windows 11 side project I built for fun to keep an eye on my AI coding quotas without getting rate-limited out of nowhere. Also syncs over Bluetooth LE to a **Flipper Zero** sitting on my desk because why not.
 
-## Overview
+It doesn't touch passwords, cookies, or auth tokens, and checking usage doesn't burn any prompt quota — it just queries the local CLIs you're already signed into:
+- **Codex CLI** (`codex.exe`)
+- **Antigravity CLI** (`agy.exe` — tracks both **Gemini** and **Claude & GPT**)
 
-**DefinetlyNotUsageMonitor** reads your active local CLI quota windows without running extra prompts or touching your passwords, and presents your remaining allowance and reset timers in a clean, customizable Windows app.
+## What's working
 
-### Supported Usage Providers (`IUsageProvider`)
-- **OpenAI Codex CLI** (`codex.exe` via local JSON-RPC `app-server`)
-- **Antigravity CLI** (`agy.exe` via hidden ConPTY — tracks both **Gemini** and **Claude & GPT** quota groups)
-- Pluggable `IUsageProvider` design for adding more services over time
+- [x] **Desktop app** (WinUI 3 / .NET 9) — Mica window, 5h & weekly quota cards, reset timers, remaining/used toggle, CLI auto-detect + file picker, and Codex browser sign-in
+- [x] **Flipper Zero app (BLE)** — live quota sync (`DNU 1`), `Up`/`Down` to switch provider, `Left`/`Right` for remaining/used, `OK` to refresh
 
----
+## Stuff I still want to add
 
-## Features & Roadmap
+- [ ] Progress bar & gauge views (just big text cards for now)
+- [ ] Always-on-top click-through mini overlay
+- [ ] More appearance tweaks (backdrops, opacity, colors, fonts)
+- [ ] System tray modes (icon, hover tooltip, or live `%` drawn as the tray icon)
+- [ ] Flipper USB serial fallback
+- [ ] Localhost JSON endpoint + simple Wi-Fi page to check from a phone
 
-### Desktop Experience (WinUI 3 / .NET 9)
-- [ ] **Main Window**: Clean dark-first Windows 11 interface with live remaining/used percentages and reset countdowns
-- [ ] **Display Styles** (independent settings for Main Window and Overlay):
-  - Clean text-only view *(default)*
-  - Progress bars
-  - Radial / tachometer gauges
-- [ ] **Always-on-Top & Overlay HUD**: Topmost click-through overlay with lock/unlock drag positioning and a toggle to either inherit Main Window styling or use independent Overlay settings
-- [ ] **Appearance Customization**: Configurable backdrop (`Mica`, `Mica Alt`, `Acrylic`, `Solid`, `Transparent`), opacity, accent/colors, font family, and sizing per surface
-- [ ] **System Tray Modes**:
-  - Disabled (not in system tray)
-  - Tray icon only
-  - Tray icon with live usage shown on hover tooltip
-  - Live usage percentage rendered directly as the tray icon
+## Building
 
-### Modular Sharing & Outputs (`IUsageOutput`)
-All sharing outputs are controlled by a master toggle and independent per-output modules:
-- [ ] **Flipper Zero (Bluetooth LE & USB Serial)**: Clean `DNU 1` protocol with live quota sync, provider switching (`Up`/`Down`), remaining/used toggle (`Left`/`Right`), and manual refresh (`OK`)
-- [ ] **Localhost JSON API**: Fetchable local endpoint (`http://127.0.0.1:<port>/api/usage`) for scripts and widgets
-- [ ] **Local Network (Wi-Fi) Web Dashboard**: Mobile-friendly web page (`http://<lan-ip>:<port>`) to check PC usage from a phone or another device on the same network
+Needs **Windows 10/11 (x64)** and the **[.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)**. If you want to build the Flipper `.fap` too, have **[`uv`](https://docs.astral.sh/uv/)** installed (`ufbt` runs through it).
 
----
+```powershell
+# Desktop app (Release, x64)
+./scripts/build-desktop.ps1
 
-## Planned Repository Structure
-
-```text
-DefinetlyNotUsageMonitor/
-├── README.md
-├── LICENSE
-├── .gitignore
-├── DefinetlyNotUsageMonitor.sln
-├── src/
-│   ├── DefinetlyNotUsageMonitor.Core/       # Usage models, IUsageProvider, Codex & Antigravity readers, coordinator, settings
-│   ├── DefinetlyNotUsageMonitor.Outputs/    # IUsageOutput, Flipper BLE/USB (DNU 1), Localhost JSON & LAN Web UI
-│   └── DefinetlyNotUsageMonitor.App/        # WinUI 3 desktop window, overlay HUD, system tray, customization UI
-├── flipper/                                 # Clean-room Flipper Zero .fap source (DNU 1 protocol)
-└── tests/
-    └── DefinetlyNotUsageMonitor.Tests/      # Unit tests for parsers, protocol framing, and coordinator
+# Flipper Zero app -> outputs scripts/dnu_monitor.fap (or pass -OutputDirectory)
+./scripts/bake-flipper.ps1
 ```
 
----
+Copy `dnu_monitor.fap` to `apps/Bluetooth/` on your Flipper's SD card, open **DNU Monitor**, and flip the Bluetooth toggle on in the desktop app.
 
-## Phased Development Status
+## Repo layout
 
-- [x] **Phase 1 — Architecture & Documentation**: Standalone repository setup, project structure, and roadmap *(current)*
-- [ ] **Phase 2 — Working Skeleton**: Core Codex & Antigravity readers, minimal WinUI 3 desktop window, Flipper Zero BLE (`DNU 1`) output, and freshly built Flipper `.fap`
-- [ ] **Phase 3 — Full Desktop & Sharing Features**: Display styles (text/bar/gauge), Overlay HUD, System Tray modes, deep WinUI customization, Localhost JSON, and LAN Web Dashboard
+- `src/` — WinUI 3 desktop app, CLI quota readers, and Flipper BLE output
+- `flipper/` — C source for the Flipper Zero `.fap`
+- `scripts/` — build helpers
 
----
+## License
 
-## Privacy & Local-First Design
-
-- Runs **100% locally** on your PC using your existing signed-in CLI sessions (`codex.exe` / `agy.exe`).
-- Never prompts for, stores, or transmits passwords, cookies, or authentication tokens.
-- Outputs (Flipper Zero, Localhost JSON, LAN dashboard) expose only quota percentages, window durations, and reset countdowns.
-
----
-
-## License & Disclaimer
-
-Licensed under the [MIT License](LICENSE).
-
-DefinetlyNotUsageMonitor is an independent open-source project and is not affiliated with, sponsored by, or endorsed by OpenAI, Google, or Flipper Devices.
+[MIT](LICENSE). Personal hobby project — not affiliated with OpenAI, Google, or Flipper Devices.
